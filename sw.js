@@ -1,0 +1,8 @@
+// Guarda la casita en el telefono para que funcione sin conexion. Lo genera herramientas/crear_web.py
+const CAJA = 'george-0320fc8e75', ARCHIVOS = ["./", "estilo.css", "cerebro.js", "casita.js", "tareas.js", "app.js", "widget.js", "atlas.webp", "manifest.webmanifest", "iconos/icono-180.png", "iconos/icono-192.png", "iconos/icono-512.png"];
+self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('george-') && k !== CAJA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
+  e.respondWith(caches.open(CAJA).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});

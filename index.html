@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>George</title>
+<meta name="description" content="La casita de George, un gatito que vive en tu móvil.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b9d6c4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="George">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="casa">
+  <canvas id="cuarto" aria-hidden="true"></canvas>
+  <canvas id="gato" role="img" aria-label="George, un gato gris, en su casita"></canvas>
+  <p id="cuenta" role="timer" hidden></p>
+  <p id="dice" role="status" hidden></p>
+  <div id="menu" role="group" aria-label="Acciones de George" hidden></div>
+</main>
+<nav>
+  <button id="b-tareas" type="button">Tareas<span id="n-tareas" hidden></span></button>
+  <button id="b-george" type="button">George</button>
+  <button id="b-ayuda" type="button">Ayuda</button>
+</nav>
+
+<dialog id="d-tareas" aria-labelledby="t-tareas">
+  <header><h2 id="t-tareas">Tareas</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <form id="f-tarea">
+    <label class="oculto" for="i-titulo">Nueva tarea</label>
+    <input id="i-titulo" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="¿Qué hay que hacer?" required>
+    <button type="submit" class="fuerte">Añadir</button>
+    <fieldset id="f-cuando"><legend class="oculto">Para cuándo</legend>
+      <label><input type="radio" name="cuando" value="hoy" checked><span>Hoy</span></label>
+      <label><input type="radio" name="cuando" value="manana"><span>Mañana</span></label>
+      <label><input type="radio" name="cuando" value=""><span>Sin fecha</span></label>
+      <label><input type="radio" name="cuando" value="otra"><span>Otro día</span></label>
+      <input type="date" id="i-fecha" aria-label="Día de la tarea" hidden>
+    </fieldset>
+    <label class="alta"><input type="checkbox" id="i-alta"><span>Importante</span></label>
+  </form>
+  <div id="lista"></div>
+</dialog>
+
+<dialog id="d-ayuda" aria-labelledby="t-ayuda">
+  <header><h2 id="t-ayuda">Ayuda</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <section>
+    <h3>Con George</h3>
+    <ul>
+      <li>Tócalo y verás lo que puede hacer.</li>
+      <li>Pasa el dedo por encima para acariciarlo.</li>
+      <li>Mantén el dedo sobre él para cogerlo y llevarlo a otro sitio.</li>
+      <li>Toca cualquier rincón de la casita y vendrá.</li>
+      <li>Coge el ovillo y lánzaselo.</li>
+    </ul>
+  </section>
+  <section id="s-instalar">
+    <h3>Ponerlo en la pantalla de inicio</h3>
+    <ol>
+      <li>Abre esta página en Safari.</li>
+      <li>Toca el botón Compartir.</li>
+      <li>Elige «Añadir a pantalla de inicio».</li>
+    </ol>
+    <p>Apunta tus tareas desde ese icono: Safari y el icono guardan listas distintas.</p>
+  </section>
+  <section>
+    <h3>Poner el widget</h3>
+    <ol>
+      <li>Instala Scriptable desde la App Store.</li>
+      <li><button type="button" id="b-widget" class="fuerte">Copiar el código</button></li>
+      <li>En Scriptable, toca + y pega el código. Ponle de nombre George.</li>
+      <li>En la pantalla de inicio, añade un widget de Scriptable. Mantén el dedo sobre él, toca «Editar widget» y elige George.</li>
+    </ol>
+  </section>
+  <section>
+    <h3>Tus tareas</h3>
+    <p>Se guardan solo en este dispositivo. Si borras la app, se borran con ella.</p>
+    <button type="button" id="b-copia">Copiar mis tareas</button>
+  </section>
+</dialog>
+<script src="cerebro.js"></script>
+<script src="casita.js"></script>
+<script src="tareas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
