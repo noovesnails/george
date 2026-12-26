@@ -2,7 +2,10 @@
 'use strict';
 const Tareas = {
   todas: [],
-  cargar() { try { const l = JSON.parse(localStorage.getItem('george.tareas')); this.todas = Array.isArray(l) ? l : []; } catch { this.todas = []; } },
+  cargar() { try { const l = JSON.parse(localStorage.getItem('george.tareas')); 
+      this.todas = (Array.isArray(l) ? l : []).filter(t => t && typeof t.id === 'string' && typeof t.title === 'string');
+      for (const t of this.todas) { for (const k of ['due_date', 'completed_at']) if (typeof t[k] !== 'string') t[k] = null; if (typeof t.created_at !== 'string') t.created_at = ''; }
+    } catch { this.todas = []; } },
   guardar() { try { localStorage.setItem('george.tareas', JSON.stringify(this.todas)); return true; } catch { return false; } },
   dia(mas = 0) {
     const d = new Date(); d.setDate(d.getDate() + mas);

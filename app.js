@@ -150,7 +150,7 @@ function fila(t) {
 function listar() {
   const p = Tareas.pendientes(), h = Tareas.hechas(), L = $('lista'), abierto = !!L.querySelector('details')?.open;
   L.replaceChildren(p.length ? crear('ul', '', ...p.map(fila))
-    : crear('p', 'vacia', h.length ? 'No queda nada pendiente. George está orgulloso.' : 'Apunta lo primero que tengas que hacer. George lo celebra cuando lo terminas.'));
+    : crear('p', 'vacia', h.length ? 'No queda nada pendiente. ¡' + Ajustes.nombre + ' está de fiesta!' : 'Apunta lo primero que tengas que hacer. ' + Ajustes.nombre + ' lo celebra cuando lo terminas.'));
   if (h.length) { const d = crear('details', '', crear('summary', '', `Hechas (${h.length})`), crear('ul', '', ...h.map(fila))); d.open = abierto; L.append(d); }
   contar();
 }
@@ -185,6 +185,7 @@ $('b-widget').onclick = e => copiar(e.currentTarget, codigoWidget());
 $('b-copia').onclick = e => copiar(e.currentTarget, Tareas.texto() || 'No hay tareas pendientes.');
 $('b-tareas').onclick = () => { cerrarMenu(); abrirTareas(); };
 $('b-george').onclick = () => { if ($('menu').hidden) abrirMenu(); else cerrarMenu(); };
+$('b-ajustes').onclick = () => { cerrarMenu(); $('d-ajustes').showModal(); };
 $('b-ayuda').onclick = () => {
   cerrarMenu();
   $('s-instalar').hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -252,12 +253,15 @@ function paso(t) {
 function saludar() {
   const n = Tareas.paraHoy().length;
   if (foco()) return;
-  if (!guardado('george.visto')) { guardado('george.visto', '1'); decir('Hola, soy George. Tócame y verás qué sé hacer.', 9); }
+  if (!guardado('george.visto')) { guardado('george.visto', '1'); decir(`Hola, soy ${Ajustes.nombre}. Tócame y verás qué sé hacer.`, 9); }
   else if (n) decir(n === 1 ? 'Te queda una cosa para hoy.' : `Te quedan ${n} cosas para hoy.`, 6);
 }
+let empezado = false;
+const hoja = () => Ajustes.v.quien === 'luna' ? window.ATLAS_LUNA || 'luna.webp' : window.ATLAS || 'atlas.webp';
 atlas.onload = () => {
+  if (empezado) { decir(`Hola, soy ${Ajustes.nombre}.`, 3); return; }
+  empezado = true;
   montar();
-  Tareas.cargar(); contar();
   g.ov.x = W * 0.62; g.ov.y = g.suelo.y;
   if (g.noche || foco()) g.yaDormido();
   else { g.x = W * 0.68; g.y = g.plats[1].y - 90 * g.s; g.caer(0, 0); }
@@ -265,7 +269,10 @@ atlas.onload = () => {
   setTimeout(saludar, 1600);
   new ResizeObserver(montar).observe($('casa'));
 };
-atlas.src = window.ATLAS || 'atlas.webp';
+Tareas.cargar(); contar();                               // antes que el dibujo: si no, una tarea rapida pisaria las guardadas
+Ajustes.cargar();
+Ajustes.montar(() => { atlas.src = hoja(); });
+atlas.src = hoja();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   contar();
