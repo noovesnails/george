@@ -71,6 +71,7 @@ dialog section p { margin: 8px 0; color: var(--tinta2); }
 
 /* ajustes */
 #ajustes fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+#ajustes fieldset > p { margin: 10px 0 0; }
 #ajustes legend { padding: 0 0 8px; font-weight: 700; }
 #ajustes .opciones { display: flex; flex-wrap: wrap; gap: 6px; }
 #ajustes .opciones label { position: relative; }

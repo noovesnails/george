@@ -15,11 +15,12 @@ const Ajustes = {
     clasica: ['Clásica', 'ui-serif, Georgia, serif'],
     maquina: ['Máquina de escribir', 'ui-monospace, "Courier New", monospace']
   },
-  v: { quien: 'george', letra: 'montserrat', texto: 100, papel: '#fbf2dc', tinta: '#3a2c30', detalle: '#b34a63' },
+  v: { quien: 'george', icono: 'george', letra: 'montserrat', texto: 100, papel: '#fbf2dc', tinta: '#3a2c30', detalle: '#b34a63' },
   cargar() { 
     try {                                                // solo entra lo que tiene sentido
       const s = JSON.parse(localStorage.getItem('george.ajustes')) || {}, v = this.v;
-      if (s.quien === 'luna' || s.quien === 'george') v.quien = s.quien;
+      if (s.quien === 'luna' || s.quien === 'george') v.quien = v.icono = s.quien;
+      if (s.icono === 'luna' || s.icono === 'george') v.icono = s.icono;
       if (Object.hasOwn(this.LETRAS, s.letra)) v.letra = s.letra;
       if (s.texto >= 90 && s.texto <= 150) v.texto = +s.texto;
       for (const k of ['papel', 'tinta', 'detalle']) if (/^#[0-9a-f]{6}$/i.test(s[k])) v[k] = s[k];
@@ -34,6 +35,11 @@ const Ajustes = {
     s.setProperty('--sobre-ovillo', (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150 ? '#2d2a2c' : '#ffffff');
     s.setProperty('--letra', (this.LETRAS[v.letra] || this.LETRAS.montserrat)[1]);
     s.setProperty('--px', `${(16 * v.texto / 100).toFixed(1)}px`);
+    const luna = v.icono === 'luna', pon = (cual, atributo, valor) => document.querySelector(cual)?.setAttribute(atributo, valor);   // el icono de la pantalla de inicio
+    pon('link[rel=manifest]', 'href', luna ? 'manifest-luna.webmanifest' : 'manifest.webmanifest');
+    pon('link[rel=apple-touch-icon]', 'href', `iconos/${luna ? 'luna' : 'icono'}-180.png`);
+    pon('link[rel=icon]', 'href', `iconos/${luna ? 'luna' : 'icono'}-192.png`);
+    pon('meta[name=apple-mobile-web-app-title]', 'content', document.title = luna ? 'Luna' : 'George');
     for (const e of document.querySelectorAll('[data-nombre]')) e.textContent = this.nombre;
     document.getElementById('gato').setAttribute('aria-label', this.nombre + (v.quien === 'luna' ? ', una perrita shih tzu, en su casita' : ', un gato gris, en su casita'));
   },
@@ -46,7 +52,7 @@ const Ajustes = {
       for (const [valor, texto, letra] of lista) {
         const i = el('input', { type: 'radio', name: 'aj-' + clave, value: valor }), s = el('span', { textContent: texto });
         if (letra) s.style.fontFamily = letra;
-        i.onchange = () => { poner({ [clave]: valor }); luego?.(); };
+        i.onchange = () => { poner(clave === 'quien' ? { quien: valor, icono: valor } : { [clave]: valor }); luego?.(); };
         marcas.push(() => { i.checked = this.v[clave] === valor; });
         d.append(el('label', {}, i, s));
       }
@@ -72,6 +78,8 @@ const Ajustes = {
     const grupo = (t, ...h) => el('fieldset', {}, el('legend', { textContent: t }), ...h);
     caja.append(
       grupo('Quién vive aquí', opciones('quien', [['george', 'George'], ['luna', 'Luna']], alCambiarQuien)),
+      grupo('Icono de la app', opciones('icono', [['george', 'George'], ['luna', 'Luna']]),
+        el('p', { textContent: 'Elígelo antes de añadirla a la pantalla de inicio. Si ya la tienes puesta, hay que quitarla y volver a añadirla. En iPhone y iPad, al quitarla se borran las tareas de ese icono: cópialas antes desde Ayuda.' })),
       grupo('Colores', temas, colores),
       grupo('Letra', opciones('letra', Object.entries(this.LETRAS).map(([k, [n, f]]) => [k, n, f]))),
       grupo('Tamaño del texto', rango));
