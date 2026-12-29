@@ -15,7 +15,7 @@ const Tareas = {
     this.todas.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, priority: alta ? 'high' : 'none', due_date: due_date || null, completed_at: null, created_at: new Date().toISOString() });
     return this.guardar();
   },
-  marcar(id) { const t = this.todas.find(x => x.id === id); t.completed_at = t.completed_at ? null : new Date().toISOString(); this.guardar(); return !!t.completed_at; },
+  marcar(id) { const t = this.todas.find(x => x.id === id); if (!t) return false; t.completed_at = t.completed_at ? null : new Date().toISOString(); this.guardar(); return !!t.completed_at; },
   quitar(id) { const i = this.todas.findIndex(x => x.id === id); const [t] = this.todas.splice(i, 1); this.guardar(); return () => { this.todas.splice(i, 0, t); this.guardar(); }; },
   pendientes() {
     return this.todas.filter(t => !t.completed_at)
