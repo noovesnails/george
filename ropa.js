@@ -59,16 +59,25 @@ function vestir(hoja, a, prendas, f, k) {
 // ---- Dibujos cargados y celdas ya vestidas ----
 const Dibujos = {
   hojas: {}, celdas: new Map(), noche: 0,
-  ruta: id => window.DIBUJOS?.[id] || `pets/${id}.webp`,
+  ruta: id => Propios.dibujo(id) || window.DIBUJOS?.[id] || `pets/${id}.webp`,
   pedir(id) {                                              // promesa con la imagen; se queda en memoria mientras el Pet viva en casa
     const h = this.hojas[id];
     if (h && !h.fallo) return h.lista;
     const img = new Image(), n = { img, fallo: false };
-    n.lista = new Promise((bien, mal) => { img.onload = () => bien(img); img.onerror = () => { n.fallo = true; mal(new Error('No se ha podido cargar el dibujo')); }; });
+    n.lista = new Promise((bien, mal) => { img.onload = () => bien(img); img.onerror = () => { n.fallo = true; mal(new Error(tr('propio.noAbre'))); }; });
     this.hojas[id] = n; img.src = this.ruta(id); return n.lista;
   },
   soltar(quedan) { for (const id of Object.keys(this.hojas)) if (!quedan.includes(id)) delete this.hojas[id]; this.olvidar(); },
-  olvidar() { this.celdas.clear(); },
+  olvidar() { this.celdas.clear(); this.finas.clear(); },
+  finas: new Map(), bolas: new WeakMap(),
+  ovillo(h) { let c = this.bolas.get(h); if (!c) { const m = lienzo(40, 40); m.getContext('2d').drawImage(h, 0, 7 * 170, 40, 40, 0, 0, 40, 40); this.bolas.set(h, c = afinar(m)); } return c; },
+  fina(id, prendas, f, k) {                                 // la misma celda, con el borde afinado para pantallas de mucha resolucion
+    const clave = `${id}|${prendas.join()}|${f}|${k}|${this.noche}`; let c = this.finas.get(clave);
+    if (c) return c;
+    const b = this.celda(id, prendas, f, k); if (!b) return null;
+    c = afinar(b); if (this.finas.size > 70) this.finas.delete(this.finas.keys().next().value);
+    this.finas.set(clave, c); return c;
+  },
   celda(id, prendas, f, k) {
     const clave = `${id}|${prendas.join()}|${f}|${k}|${this.noche}`; let c = this.celdas.get(clave);
     if (c) return c;

@@ -1,7 +1,8 @@
 {
-  "name": "Luna",
-  "short_name": "Luna",
-  "lang": "es",
+  "name": "TodoPaw",
+  "short_name": "TodoPaw",
+  "description": "Your tasks and the Pets' little house, right on your phone.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

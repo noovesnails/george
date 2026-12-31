@@ -122,11 +122,11 @@ const Sprites = {
   mem: new Map(),
   /** Lienzo del objeto; op = color, fase... La noche lo oscurece igual que al fondo. */
   dar(tipo, op, noche = 0) {
-    const o = OBJ[tipo], n = Math.round(noche * 4), clave = tipo + JSON.stringify(op ?? '') + n; let c = this.mem.get(clave);
+    const o = OBJ[tipo], n = Math.round(noche * 4), clave = tipo + JSON.stringify(op ?? '') + n + '/' + Fino.n; let c = this.mem.get(clave);
     if (c) return c;
-    c = esculpir(o.w, o.h, o.d, op);
+    c = modelar(tipo, o.w, o.h, o.d, op);
     if (n) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(24,30,66,${n * .13})`; g.fillRect(0, 0, c.width, c.height); }
-    if (this.mem.size > 160) this.mem.delete(this.mem.keys().next().value);
+    if (this.mem.size > 48) this.mem.delete(this.mem.keys().next().value);
     this.mem.set(clave, c); return c;
   }
 };

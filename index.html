@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>George</title>
-<meta name="description" content="Tus tareas y la casita de los Pets, que viven en tu móvil.">
+<title>TodoPaw</title>
+<meta name="description" data-t-content="app.que" content="">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#b9d6c4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="George">
+<meta name="apple-mobile-web-app-title" content="TodoPaw">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <link rel="icon" href="iconos/icono-192.png">
@@ -19,58 +19,58 @@
 <body>
 <main id="casa">
   <canvas id="cuarto" aria-hidden="true"></canvas>
-  <canvas id="gato" role="img" aria-label="George, un gato gris, en su casita"></canvas>
-  <div id="cosas" role="group" aria-label="Cosas de la estancia"></div>
+  <canvas id="gato" role="img" aria-label="George"></canvas>
+  <div id="cosas" role="group" data-t-aria-label="casa.cosas"></div>
   <p id="cuenta" role="timer" hidden></p>
   <p id="dice" role="status" hidden></p>
-  <div id="menu" role="group" aria-label="Acciones" hidden></div>
+  <div id="menu" role="group" data-t-aria-label="casa.acciones" hidden></div>
 </main>
 <header id="arriba">
-  <div id="medidores" role="group" aria-label="Cómo está tu Pet"></div>
+  <div id="medidores" role="group" data-t-aria-label="casa.medidores"></div>
   <button id="b-huellas" type="button"><i data-ico="huella"></i><span id="n-huellas">0</span></button>
 </header>
 <div id="abajo">
-  <div id="salas" role="group" aria-label="Estancias"></div>
+  <div id="salas" role="group" data-t-aria-label="casa.estancias"></div>
   <div id="siguiente"></div>
   <nav>
-    <button id="b-tareas" type="button"><i data-ico="tareas"></i><span>Tareas</span><b id="n-tareas" hidden></b></button>
-    <button id="b-george" type="button"><i id="cara" data-ico="contento"></i><span>Cuidar</span></button>
-    <button id="b-ropa" type="button"><i data-ico="ropa"></i><span>Ropa</span></button>
-    <button id="b-tienda" type="button"><i data-ico="tienda"></i><span>Tienda</span></button>
-    <button id="b-ajustes" type="button"><i data-ico="ajustes"></i><span>Ajustes</span></button>
+    <button id="b-tareas" type="button"><i data-ico="tareas"></i><span data-t="nav.tareas"></span><b id="n-tareas" hidden></b></button>
+    <button id="b-george" type="button"><i id="cara" data-ico="contento"></i><span data-t="nav.cuidar"></span></button>
+    <button id="b-ropa" type="button"><i data-ico="ropa"></i><span data-t="nav.ropa"></span></button>
+    <button id="b-tienda" type="button"><i data-ico="tienda"></i><span data-t="nav.tienda"></span></button>
+    <button id="b-ajustes" type="button"><i data-ico="ajustes"></i><span data-t="nav.ajustes"></span></button>
   </nav>
 </div>
 
 <dialog id="d-tareas" aria-labelledby="t-tareas">
-  <header><h2 id="t-tareas">Tareas</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-tareas" data-t="nav.tareas"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
   <form id="f-tarea">
-    <label class="oculto" for="i-titulo">Nueva tarea</label>
-    <input id="i-titulo" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="¿Qué hay que hacer?" required>
-    <button type="submit" class="fuerte">Añadir</button>
-    <fieldset id="f-cuando"><legend class="oculto">Para cuándo</legend>
-      <label><input type="radio" name="cuando" value="hoy" checked><span>Hoy</span></label>
-      <label><input type="radio" name="cuando" value="manana"><span>Mañana</span></label>
-      <label><input type="radio" name="cuando" value=""><span>Sin fecha</span></label>
-      <label><input type="radio" name="cuando" value="otra"><span>Otro día</span></label>
-      <input type="date" id="i-fecha" aria-label="Día de la tarea" hidden>
+    <label class="oculto" for="i-titulo" data-t="tareas.nueva"></label>
+    <input id="i-titulo" maxlength="200" autocomplete="off" enterkeyhint="done" data-t-placeholder="tareas.que" required>
+    <button type="submit" class="fuerte" data-t="tareas.anadir"></button>
+    <fieldset id="f-cuando"><legend class="oculto" data-t="tareas.cuando"></legend>
+      <label><input type="radio" name="cuando" value="hoy" checked><span data-t="tareas.hoy"></span></label>
+      <label><input type="radio" name="cuando" value="manana"><span data-t="tareas.manana"></span></label>
+      <label><input type="radio" name="cuando" value=""><span data-t="tareas.sinFecha"></span></label>
+      <label><input type="radio" name="cuando" value="otra"><span data-t="tareas.otroDia"></span></label>
+      <input type="date" id="i-fecha" data-t-aria-label="tareas.dia" hidden>
     </fieldset>
-    <label class="alta"><input type="checkbox" id="i-alta"><span>Importante</span></label>
+    <label class="alta"><input type="checkbox" id="i-alta"><span data-t="tareas.importante"></span></label>
   </form>
   <div id="lista"></div>
 </dialog>
 
 <dialog id="d-ropa" aria-labelledby="t-ropa">
-  <header><h2 id="t-ropa">Vestidor</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-ropa" data-t="vest.titulo"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
   <div id="ropa"></div>
 </dialog>
 
 <dialog id="d-tienda" aria-labelledby="t-tienda">
-  <header><h2 id="t-tienda">Tienda</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-tienda" data-t="tienda.titulo"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
   <div id="tienda"></div>
 </dialog>
 
 <dialog id="d-mini" aria-labelledby="t-mini">
-  <header><h2 id="t-mini"></h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-mini"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
   <p id="mini-ayuda"></p>
   <canvas id="mini" role="img"></canvas>
   <p id="mini-fin" role="status"></p>
@@ -78,74 +78,98 @@
 </dialog>
 
 <dialog id="d-ajustes" aria-labelledby="t-ajustes">
-  <header><h2 id="t-ajustes">Ajustes</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-ajustes" data-t="nav.ajustes"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
   <div id="ajustes"></div>
 </dialog>
 
+<dialog id="d-crear" aria-labelledby="t-crear">
+  <header><h2 id="t-crear" data-t="crear.titulo"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
+  <div id="crear"></div>
+</dialog>
+
+<dialog id="d-legal" aria-labelledby="t-legal">
+  <header><h2 id="t-legal"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
+  <div id="legal"></div>
+</dialog>
+
 <dialog id="d-ayuda" aria-labelledby="t-ayuda">
-  <header><h2 id="t-ayuda">Ayuda</h2><button type="button" class="cerrar">Cerrar</button></header>
+  <header><h2 id="t-ayuda" data-t="ayuda.titulo"></h2><button type="button" class="cerrar" data-t="cerrar"></button></header>
+  <button type="button" id="b-tour" class="fuerte" data-t="ayuda.tour"></button>
   <section>
-    <h3>Las huellas</h3>
-    <p>Cada tarea que terminas te da huellas. Las importantes dan el doble, y si acabas todo lo de hoy hay un premio. Con las huellas consigues ropa y cosas para la casa.</p>
+    <h3 data-t="ayuda.huellas"></h3>
+    <p data-t="ayuda.huellasTexto"></p>
   </section>
   <section>
-    <h3>Con <span data-nombre>George</span></h3>
+    <h3 data-t="ayuda.con"></h3>
     <ul>
-      <li>Un toque y verás lo que sabe hacer.</li>
-      <li>Pasa el dedo por encima y le harás mimos.</li>
-      <li>Mantén el dedo encima para llevártelo en brazos a otro sitio.</li>
-      <li>Coge el ovillo y lánzaselo.</li>
+      <li data-t="ayuda.con1"></li>
+      <li data-t="ayuda.con2"></li>
+      <li data-t="ayuda.con3"></li>
+      <li data-t="ayuda.con4"></li>
     </ul>
   </section>
   <section>
-    <h3>En casa</h3>
+    <h3 data-t="ayuda.casa"></h3>
     <ul>
-      <li>Toca cualquier cosa de la casa: el cuenco, la cama, las plantas…</li>
-      <li>Desliza el dedo hacia un lado para cambiar de estancia.</li>
-      <li>Si toca regar, barrer o cocinar, es un juego corto y da unas pocas huellas.</li>
-      <li>Si un día no puedes entrar, no pasa nada: se anima en cuanto le haces caso.</li>
+      <li data-t="ayuda.casa1"></li>
+      <li data-t="ayuda.casa2"></li>
+      <li data-t="ayuda.casa3"></li>
+      <li data-t="ayuda.casa4"></li>
     </ul>
   </section>
   <section id="s-instalar">
-    <h3>Ponerlo en la pantalla de inicio</h3>
+    <h3 data-t="ayuda.inst"></h3>
     <ol>
-      <li>Abre esta página en Safari, en el iPhone o en el iPad.</li>
-      <li>Toca el botón Compartir.</li>
-      <li>Elige «Añadir a pantalla de inicio».</li>
+      <li data-t="ayuda.inst1"></li>
+      <li data-t="ayuda.inst2"></li>
+      <li data-t="ayuda.inst3"></li>
     </ol>
-    <p>Apunta tus tareas desde ese icono: Safari y el icono guardan listas distintas.</p>
+    <p data-t="ayuda.inst4"></p>
+  </section>
+  <section id="s-widget">
+    <h3 data-t="ayuda.wid"></h3>
+    <ol>
+      <li data-t="ayuda.wid1"></li>
+      <li><button type="button" id="b-widget" class="fuerte" data-t="ayuda.wid2"></button></li>
+      <li data-t="ayuda.wid3"></li>
+      <li data-t="ayuda.wid4"></li>
+    </ol>
+    <p data-t="ayuda.wid5"></p>
   </section>
   <section>
-    <h3>Poner el widget</h3>
-    <ol>
-      <li>Instala Scriptable desde la App Store.</li>
-      <li><button type="button" id="b-widget" class="fuerte">Copiar el código</button></li>
-      <li>En Scriptable, toca + y pega el código. Ponle de nombre <span data-nombre>George</span>.</li>
-      <li>En la pantalla de inicio, añade un widget de Scriptable. Mantén el dedo sobre él, toca «Editar widget» y elígelo.</li>
-    </ol>
-    <p>Sale el Pet que tengas ahora, con su ropa. Si cambias de Pet, copia el código otra vez.</p>
-  </section>
-  <section>
-    <h3>Tus tareas</h3>
-    <p>Se guardan solo en este dispositivo. Si borras la app, se borran con ella. En Ajustes puedes guardar una copia.</p>
-    <button type="button" id="b-copia">Copiar mis tareas</button>
+    <h3 data-t="ayuda.tareas"></h3>
+    <p data-t="ayuda.tareasTexto"></p>
+    <button type="button" id="b-copia" data-t="ayuda.copiar"></button>
   </section>
 </dialog>
-<input type="file" id="i-copia" accept=".json,application/json" aria-label="Archivo de la copia" hidden>
+<input type="file" id="i-copia" accept=".json,application/json" data-t-aria-label="copia.archivo" hidden>
 <div id="premio" aria-hidden="true"></div>
+<script src="idioma.js"></script>
+<script src="textos/en.js"></script>
+<script src="textos/es.js"></script>
+<script src="textos/fr.js"></script>
+<script src="textos/it.js"></script>
+<script src="textos/de.js"></script>
 <script src="pets/datos.js"></script>
 <script src="catalogo.js"></script>
+<script src="propio.js"></script>
 <script src="juego.js"></script>
 <script src="iconos.js"></script>
 <script src="ajustes.js"></script>
+<script src="legal.js"></script>
 <script src="cerebro.js"></script>
 <script src="objetos.js"></script>
+<script src="volumen.js"></script>
 <script src="casita.js"></script>
 <script src="ropa.js"></script>
 <script src="sonidos.js"></script>
 <script src="tareas.js"></script>
 <script src="minijuegos.js"></script>
 <script src="paneles.js"></script>
+<script src="crear-pet.js"></script>
+<script src="tour.js"></script>
+<script src="nativo.js"></script>
+<script src="cuenta.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

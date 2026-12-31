@@ -2,18 +2,18 @@
 'use strict';
 const Ajustes = {
   TEMAS: {
-    casita: { nombre: 'Casita', papel: '#fbf2dc', tinta: '#3a2c30', detalle: '#b34a63' },
+    casita: { nombre: '', papel: '#fbf2dc', tinta: '#3a2c30', detalle: '#b34a63' },
     gris: { nombre: 'George', papel: '#f0eef0', tinta: '#37323a', detalle: '#b8425f' },
     crema: { nombre: 'Luna', papel: '#fff7ea', tinta: '#2d2a2c', detalle: '#b2483f' },
-    rosa: { nombre: 'Rosa', papel: '#fbe8ec', tinta: '#56293a', detalle: '#b83560' },
-    menta: { nombre: 'Menta', papel: '#e6f1ea', tinta: '#22403a', detalle: '#ab423b' },
-    noche: { nombre: 'Noche', papel: '#2b2932', tinta: '#f2eef4', detalle: '#f0b32b' }
+    rosa: { nombre: '', papel: '#fbe8ec', tinta: '#56293a', detalle: '#b83560' },
+    menta: { nombre: '', papel: '#e6f1ea', tinta: '#22403a', detalle: '#ab423b' },
+    noche: { nombre: '', papel: '#2b2932', tinta: '#f2eef4', detalle: '#f0b32b' }
   },
   LETRAS: {
     montserrat: ['Montserrat', "'Montserrat', system-ui, sans-serif"],
-    redonda: ['Redondeada', 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif'],
-    clasica: ['Clásica', 'ui-serif, Georgia, serif'],
-    maquina: ['Máquina de escribir', 'ui-monospace, "Courier New", monospace']
+    redonda: ['', 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif'],
+    clasica: ['', 'ui-serif, Georgia, serif'],
+    maquina: ['', 'ui-monospace, "Courier New", monospace']
   },
   v: { quien: 'george', icono: 'george', letra: 'montserrat', texto: 100, papel: '#fbf2dc', tinta: '#3a2c30', detalle: '#b34a63' },
   filtrar(s) {                                             // solo entra lo que tiene sentido
@@ -38,12 +38,12 @@ const Ajustes = {
     s.setProperty('--letra', (this.LETRAS[v.letra] || this.LETRAS.montserrat)[1]);
     s.setProperty('--px', `${(16 * v.texto / 100).toFixed(1)}px`);
     const luna = v.icono === 'luna', pon = (cual, atributo, valor) => document.querySelector(cual)?.setAttribute(atributo, valor);   // el icono de la pantalla de inicio
-    pon('link[rel=manifest]', 'href', luna ? 'manifest-luna.webmanifest' : 'manifest.webmanifest');
+    pon('link[rel=manifest]', 'href', `manifest${luna ? '-luna' : ''}${Idioma.actual === Idioma.RESERVA ? '' : '-' + Idioma.actual}.webmanifest`);
     pon('link[rel=apple-touch-icon]', 'href', `iconos/${luna ? 'luna' : 'icono'}-180.png`);
     pon('link[rel=icon]', 'href', `iconos/${luna ? 'luna' : 'icono'}-192.png`);
-    pon('meta[name=apple-mobile-web-app-title]', 'content', document.title = luna ? 'Luna' : 'George');
-    for (const e of document.querySelectorAll('[data-nombre]')) e.textContent = this.nombre;
-    document.getElementById('gato').setAttribute('aria-label', `${this.nombre}, ${PETS[v.quien].que}, en su casa`);
+    pon('meta[name=apple-mobile-web-app-title]', 'content', document.title = MARCA);
+    Idioma.pintar();                                       // los textos fijos, con el nombre del Pet
+    document.getElementById('gato').setAttribute('aria-label', tr('casa.gato', { nombre: this.nombre, que: PETS[v.quien].que }));
   },
 
   /** h: lo que sabe hacer la app { mudar, companero, renovar, ropa, probarSonido, guardarCopia, abrirCopia, reiniciar, copiarTareas, ayuda, numero } */
@@ -52,6 +52,11 @@ const Ajustes = {
     const el = (t, p, ...q) => { const e = Object.assign(document.createElement(t), p); e.append(...q); return e; };
     const marcar = () => marcas.forEach(f => f()), poner = q => { this.cambiar(q); marcar(); };
     this.marcar = marcar;
+    this.rehacer = () => {                                 // vuelve a escribirlo todo sin cerrar lo abierto ni perder lo escrito
+      const abierto = [...caja.querySelectorAll('.apartado')].findIndex(d => d.open), escrito = [...caja.querySelectorAll('input[id]')].map(i => [i.id, i.value]), d = caja.closest('dialog'), y = d?.scrollTop;
+      this.montar(h); if (abierto >= 0) caja.querySelectorAll('.apartado')[abierto].open = true;
+      for (const [id, t] of escrito) { const i = document.getElementById(id); if (i) i.value = t; } if (d) d.scrollTop = y;
+    };
     const boton = (t, f, clase = '') => el('button', { type: 'button', textContent: t, className: clase, onclick: f });
     const texto = t => el('p', { textContent: t });
     const opciones = (clave, lista, lee, escribe) => {     // botones de elegir uno
@@ -75,12 +80,12 @@ const Ajustes = {
     const apartado = (ico, t, resumen, ...q) => {
       const r = el('small'), d = el('details', { className: 'apartado' }, el('summary', {}, icono(ico, 26), el('span', { textContent: t }), r), el('div', { className: 'dentro' }, ...q));
       if (resumen) marcas.push(() => { r.textContent = resumen(); });
-      d.addEventListener('toggle', () => { if (d.open) { for (const o of caja.querySelectorAll('.apartado[open]')) if (o !== d) o.open = false; d.scrollIntoView({ block: 'nearest' }); } });
+      d.addEventListener('toggle', () => { if (d.open && d.isConnected) { for (const o of caja.querySelectorAll('.apartado[open]')) if (o !== d) o.open = false; d.scrollIntoView({ block: 'nearest' }); } });
       return d;
     };
 
     // Pets: una ficha por cada uno, por grupos
-    const cara = id => { const i = Object.keys(PETS).indexOf(id), c = el('i', { className: 'retrato' }); c.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%`; if (window.RETRATOS) c.style.backgroundImage = `url(${window.RETRATOS})`; return c; };
+    const cara = retrato;
     const fichas = (tipo, nombre, quienes, lee, escribe) => {
       const d = el('div', { className: 'fichas' });
       for (const id of quienes) {
@@ -92,7 +97,7 @@ const Ajustes = {
       return d;
     };
     const pets = Object.entries(GRUPOS).flatMap(([k, [t]]) => [el('h4', { textContent: t }), fichas('radio', 'aj-quien', Object.keys(PETS).filter(id => PETS[id].grupo === k), id => this.v.quien === id, h.mudar)]);
-    const nombre = el('input', { type: 'text', maxLength: 14, autocomplete: 'off', className: 'campo', ariaLabel: 'Nombre del Pet' });
+    const nombre = el('input', { type: 'text', maxLength: 14, autocomplete: 'off', className: 'campo', ariaLabel: tr('aj.nombrePet') });
     nombre.onchange = () => { J.llamar(this.v.quien, nombre.value); this.aplicar(); h.renovar(); marcar(); };
     marcas.push(() => { nombre.value = J.nombre(this.v.quien); });
 
@@ -101,7 +106,7 @@ const Ajustes = {
     marcas.push(() => {                                    // depende de si nada o anda, y de lo que ya tiene
       const nada = !!PETS[this.v.quien].nada, dentro = [entorno, paisaje].find(e => e.contains(document.activeElement)), valor = document.activeElement?.value;
       const pinta = (caja, clave, lista, lee, escribe) => { caja.replaceChildren(...lista.map(([v, t]) => { const i = el('input', { type: 'radio', name: 'aj-' + clave, value: v, checked: lee === v }); i.onchange = () => { escribe(v); h.renovar(true); marcar(); }; return el('label', {}, i, el('span', { textContent: t })); })); };
-      pinta(entorno, 'entorno', [['auto', 'El suyo'], ...Object.entries(ENTORNOS).filter(([, e]) => !!e.nada === nada).map(([k, e]) => [k, e.nombre])], J.v.entorno, v => { J.v.entorno = v; J.guardar(); });
+      pinta(entorno, 'entorno', [['auto', tr('aj.elSuyo')], ...Object.entries(ENTORNOS).filter(([, e]) => !!e.nada === nada).map(([k, e]) => [k, e.nombre])], J.v.entorno, v => { J.v.entorno = v; J.guardar(); });
       pinta(paisaje, 'paisaje', Object.entries(PAISAJES).filter(([k]) => J.tiene('paisaje:' + k)).map(([k, [t]]) => [k, t]), J.v.deco.paisaje, v => J.decorar('paisaje', v));
       dentro?.querySelector(`input[value="${valor}"]`)?.focus();
     });
@@ -116,45 +121,54 @@ const Ajustes = {
       marcas.push(() => b.setAttribute('aria-pressed', ['papel', 'tinta', 'detalle'].every(k => this.v[k] === t[k])));
       temas.append(b);
     }
-    const colores = el('div', { className: 'colores' }, ...[['papel', 'Papel'], ['tinta', 'Tinta'], ['detalle', 'Detalles']].map(([k, t]) => {
+    const colores = el('div', { className: 'colores' }, ...[['papel', tr('aj.papel')], ['tinta', tr('aj.tinta')], ['detalle', tr('aj.detalles')]].map(([k, t]) => {
       const i = el('input', { type: 'color' });
       i.oninput = () => poner({ [k]: i.value });
       marcas.push(() => { i.value = this.v[k]; });
       return el('label', {}, i, el('span', { textContent: t }));
     }));
-    const rango = el('input', { type: 'range', min: 90, max: 150, step: 5, ariaLabel: 'Tamaño del texto' });
+    const rango = el('input', { type: 'range', min: 90, max: 150, step: 5, ariaLabel: tr('aj.tamano') });
     rango.oninput = () => poner({ texto: +rango.value });
     marcas.push(() => { rango.value = this.v.texto; });
 
     // Volver a empezar: pide confirmacion en el mismo sitio
-    const seguro = el('div', { className: 'seguro', hidden: true }, texto('Se borran las huellas, la ropa, la casa y los nombres. Tus tareas no se tocan.'),
-      boton('Sí, empezar de nuevo', () => { h.reiniciar(); seguro.hidden = true; marcar(); aviso.textContent = 'Listo. El juego empieza de cero y tus tareas siguen ahí.'; }, 'fuerte'), boton('Mejor no', () => { seguro.hidden = true; }));
+    const seguro = el('div', { className: 'seguro', hidden: true }, texto(tr('aj.seBorran')),
+      boton(tr('aj.siEmpezar'), () => { h.reiniciar(); seguro.hidden = true; marcar(); aviso.textContent = tr('aj.reiniciado'); }, 'fuerte'), boton(tr('mejorNo'), () => { seguro.hidden = true; }));
     const aviso = el('p', { className: 'aviso' }); aviso.setAttribute('role', 'status'); this.avisar = t => { aviso.textContent = t; };
-    const si = b => (b ? 'Sí' : 'No');
+    const si = b => tr(b ? 'si' : 'no');
+    const idiomas = opciones('idioma', Object.entries(Idioma.TODOS).map(([k, [t]]) => [k, t]), () => Idioma.actual, v => { Idioma.elegir(v); caja.querySelector('input[name=aj-idioma]:checked')?.focus({ preventScroll: true }); });
+    for (const i of idiomas.querySelectorAll('input')) i.nextSibling.lang = i.value;
 
-    caja.append(
+    caja.replaceChildren(
+      el('fieldset', { className: 'idiomas' }, el('legend', {}, icono('mundo', 26), tr('idioma')), idiomas),
       apartado('radiante', 'Pets', () => J.residentes().map(id => J.nombre(id)).join(', '),
-        grupo('Quién vive aquí', ...pets), grupo('Cómo se llama', nombre),
-        grupo('Compañía', texto('Hasta dos más. Los peces viven con peces, y los demás, entre ellos.'), fichas('checkbox', 'aj-junto', Object.keys(PETS), id => J.v.compania.includes(id), h.companero))),
-      apartado('sofa', 'Casa y fondo', () => ENTORNOS[J.entorno].nombre,
-        grupo('Dónde vive', entorno), grupo('Vistas del jardín', paisaje, texto('Hay más vistas, papeles y muebles en la tienda.'), boton('Ir a la tienda', h.tienda))),
-      apartado('ropa', 'Ropa', () => (J.v.ropaAuto ? 'Se viste solo' : 'La eliges tú'),
-        interruptor('Se viste solo según el fondo', () => J.v.ropaAuto, v => { if (v) J.v.ropaAuto = true; else J.aMano(); J.guardar(); h.renovar(); }), texto('Usa la ropa que ya tienes. Si le cambias algo a mano, se apaga.'), boton('Abrir el vestidor', h.ropa)),
-      apartado('diversion', 'Sonidos', () => si(J.v.sonido),
-        interruptor('Sonidos', () => J.v.sonido, v => { J.v.sonido = v; J.guardar(); h.sonido(); }), texto('Al tocarlo, a veces responde. No suena nunca antes de que toques la pantalla.'), boton('Escuchar su voz', h.probarSonido)),
-      apartado('flor', 'Aspecto', () => this.LETRAS[this.v.letra][0], grupo('Colores', temas, colores),
-        grupo('Letra', opciones('letra', Object.entries(this.LETRAS).map(([k, [n, f]]) => [k, n, f]), () => this.v.letra, v => poner({ letra: v }))), grupo('Tamaño del texto', rango)),
-      apartado('tareas', 'Avisos', () => si(J.v.saludo || J.v.numero),
-        interruptor('Al abrir, te dice lo que queda', () => J.v.saludo, v => { J.v.saludo = v; J.guardar(); }), interruptor('Número de tareas en el icono', () => J.v.numero, h.numero),
-        texto('El número sale si la app está en la pantalla de inicio y tu móvil lo permite. Con la app cerrada no puede avisarte.')),
-      apartado('huella', 'Icono', () => (this.v.icono === 'luna' ? 'Luna' : 'George'),
-        grupo('Icono de la app', opciones('icono', [['george', 'George'], ['luna', 'Luna']], () => this.v.icono, v => poner({ icono: v })),
-          texto('Elígelo antes de añadirla a la pantalla de inicio. Si ya la tienes puesta, hay que quitarla y volver a añadirla. En iPhone y iPad, al quitarla se borran las tareas de ese icono: guarda antes una copia.'))),
-      apartado('candado', 'Copia de seguridad', null,
-        texto('Un archivo con tus tareas, tus ajustes y todo el juego. Guárdalo donde quieras: solo lo tienes tú.'), boton('Guardar una copia', h.guardarCopia, 'fuerte'), boton('Recuperar una copia', h.abrirCopia),
-        texto('Al recuperarla se suman sus tareas a las que ya tienes. El juego y los ajustes pasan a ser los de la copia.')),
-      apartado('escoba', 'Empezar de nuevo', null, texto('Vuelve a empezar el juego sin perder ninguna tarea.'), boton('Reiniciar el juego', () => { seguro.hidden = false; aviso.textContent = ''; seguro.querySelector('button').focus(); }), seguro),
-      aviso, el('button', { type: 'button', id: 'b-ayuda', textContent: 'Ayuda y widget', onclick: h.ayuda }));
+        grupo(tr('aj.quienVive'), ...pets), grupo(tr('aj.comoSeLlama'), nombre), grupo(tr('aj.propio'), texto(tr('aj.propioTexto')), boton(tr('aj.crear'), h.crear)),
+        grupo(tr('aj.compania'), texto(tr('aj.companiaTexto')), fichas('checkbox', 'aj-junto', Object.keys(PETS), id => J.v.compania.includes(id), h.companero))),
+      apartado('sofa', tr('aj.casaFondo'), () => ENTORNOS[J.entorno].nombre,
+        grupo(tr('aj.dondeVive'), entorno), grupo(tr('deco.paisaje'), paisaje, texto(tr('aj.masVistas')), boton(tr('aj.irTienda'), h.tienda))),
+      apartado('ropa', tr('aj.ropa'), () => tr(J.v.ropaAuto ? 'aj.ropaSolo' : 'aj.ropaTu'),
+        interruptor(tr('vest.solo'), () => J.v.ropaAuto, v => { if (v) J.v.ropaAuto = true; else J.aMano(); J.guardar(); h.renovar(); }), texto(tr('aj.ropaTexto')), boton(tr('uso.armario'), h.ropa)),
+      apartado('diversion', tr('aj.sonidos'), () => si(J.v.sonido),
+        interruptor(tr('aj.sonidos'), () => J.v.sonido, v => { J.v.sonido = v; J.guardar(); h.sonido(); }), texto(tr('aj.sonidosTexto')), boton(tr('aj.voz'), h.probarSonido)),
+      apartado('flor', tr('aj.aspecto'), () => this.LETRAS[this.v.letra][0], grupo(tr('aj.colores'), temas, colores),
+        grupo(tr('aj.letra'), opciones('letra', Object.entries(this.LETRAS).map(([k, [n, f]]) => [k, n, f]), () => this.v.letra, v => poner({ letra: v }))), grupo(tr('aj.tamano'), rango)),
+      apartado('tareas', tr('aj.avisos'), () => si(J.v.saludo || J.v.numero || J.v.recordar),
+        interruptor(tr('aj.saludo'), () => J.v.saludo, v => { J.v.saludo = v; J.guardar(); }), ...(Nativo.casa ? [] : [interruptor(tr('aj.numero'), () => J.v.numero, h.numero)]),
+        ...(Nativo.casa ? [interruptor(tr('aj.nueve'), () => J.v.recordar, async v => { if (!await Nativo.recordar(v)) aviso.textContent = tr('aj.sinPermiso'); })] : []),
+        texto(tr(Nativo.casa ? 'aj.nueveTexto' : 'aj.numeroTexto'))),
+      ...(Nativo.casa ? [] : [apartado('huella', tr('aj.icono'), () => (this.v.icono === 'luna' ? 'Luna' : 'George'),
+        grupo(tr('aj.iconoApp'), opciones('icono', [['george', 'George'], ['luna', 'Luna']], () => this.v.icono, v => poner({ icono: v })),
+          texto(tr('aj.iconoTexto'))))]),
+      ...(Cuenta.activa ? [apartado('tienda', tr('aj.cuenta'), () => Cuenta.resumen(), Cuenta.panel())] : []),
+      apartado('candado', tr('aj.copia'), null,
+        texto(tr('aj.copiaTexto')), boton(tr('aj.copiaGuardar'), h.guardarCopia, 'fuerte'), boton(tr('aj.copiaAbrir'), h.abrirCopia),
+        texto(tr('aj.copiaSuma'))),
+      apartado('escoba', tr('aj.empezar'), null, texto(tr('aj.empezarTexto')), boton(tr('aj.reiniciar'), () => { seguro.hidden = false; aviso.textContent = ''; seguro.querySelector('button').focus(); }), seguro),
+      apartado('papel', tr('leg.titulo'), null, texto(tr('leg.intro')), ...Object.keys(typeof Legal === 'undefined' ? {} : Legal.DOCS).map(k => boton(tr('leg.' + k), () => Legal.abrir(k)))),
+      aviso, el('button', { type: 'button', id: 'b-ayuda', textContent: tr('aj.ayuda'), onclick: h.ayuda }));
     marcar();
   }
 };
+for (const k of ['casita', 'rosa', 'menta', 'noche']) rotular(Ajustes.TEMAS[k], 'nombre', 'tema.' + k);
+for (const k of ['redonda', 'clasica', 'maquina']) rotular(Ajustes.LETRAS[k], 0, 'letra.' + k);
+Idioma.datos = () => ({ nombre: Ajustes.nombre });

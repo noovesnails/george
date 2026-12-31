@@ -23,11 +23,13 @@ const Tareas = {
   },
   hechas() { return this.todas.filter(t => t.completed_at).sort((a, b) => b.completed_at.localeCompare(a.completed_at)); },
   paraHoy() { const h = this.dia(); return this.pendientes().filter(t => t.due_date && t.due_date <= h); },
-  fecha(d) {
-    if (d === this.dia()) return 'Hoy';
-    if (d === this.dia(1)) return 'Mañana';
-    const t = new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-    return d < this.dia() ? 'Atrasada, era el ' + t : t[0].toUpperCase() + t.slice(1);
+  /** enMedio: si va dentro de una frase, «hoy» y no «Hoy». */
+  fecha(d, enMedio = false) {
+    const pon = t => (enMedio ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+    if (d === this.dia()) return pon(tr('tareas.hoy'));
+    if (d === this.dia(1)) return pon(tr('tareas.manana'));
+    const t = Idioma.fecha(new Date(d + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short' });
+    return d < this.dia() ? pon(tr('tareas.atrasada', { dia: t })) : enMedio ? t : t[0].toUpperCase() + t.slice(1);
   },
   texto() { return this.pendientes().map(t => `- ${t.title}${t.due_date ? ` (${this.fecha(t.due_date)})` : ''}`).join('\n'); }
 };

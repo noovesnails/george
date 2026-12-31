@@ -33,12 +33,20 @@ const ICONOS = {
   zanahoria: '......g.g..|.....gggg..|......ggg..|.....##gg..|....#oo#...|...#ooo#...|..#oooo#...|..#ooo#....|.#ooo#.....|.#oo#......|..##.......',
   mas: '...........|.....#.....|.....#.....|.....#.....|.....#.....|.#########.|.....#.....|.....#.....|.....#.....|.....#.....|...........',
   escoba: '.........##|........##.|.......##..|......##...|.....##....|...###.....|..#yyy#....|.#yyyyy#...|#yyyyy#....|#y#y#y#....|.#.#.#.....',
+  mundo: '...#####...|..#bbgbb#..|.#bbgggbb#.|#bbggggbbb#|#bgggggbbb#|#bbgggbbgb#|#bbbgbbggg#|#bbbbbbggg#|.#bggbbbg#.|..#ggbbb#..|...#####...',
+  papel: '.########..|.#wwwwww##.|.#wwwwww###|.#wwwwwwww#|.#w####www#|.#wwwwwwww#|.#w######w#|.#wwwwwwww#|.#w#####ww#|.#wwwwwwww#|.##########',
   candado: '...........|...#####...|..#.....#..|..#.....#..|.#########.|.#yyyyyyy#.|.#yyykyyy#.|.#yyykyyy#.|.#yyyyyyy#.|.#########.|...........'
 };
+/** Dobla el dibujo redondeando sus escalones. */
+function alisar(f) {
+  const n = Math.max(...f.map(l => l.length)), v = (x, y) => f[Math.max(0, Math.min(f.length - 1, y))]?.[Math.max(0, Math.min(n - 1, x))] ?? '.', d = [];
+  for (let y = 0; y < f.length; y++) { let a = '', b = ''; for (let x = 0; x < n; x++) { const p = v(x, y), A = v(x, y - 1), B = v(x + 1, y), E = v(x - 1, y), F = v(x, y + 1); a += (E === A && E !== F && A !== B ? A : p) + (A === B && A !== E && B !== F ? B : p); b += (F === E && F !== B && E !== A ? E : p) + (B === F && B !== A && F !== E ? B : p); } d.push(a, b); }
+  return d;
+}
 function icono(nombre, lado = 22) {
-  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), f = ICONOS[nombre].split('|');
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), f = alisar(alisar(ICONOS[nombre].split('|')));
   const pon = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); };
-  pon(s, { viewBox: '0 0 11 11', width: lado, height: lado, 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' });
+  pon(s, { viewBox: '0 0 44 44', width: lado, height: lado, 'aria-hidden': 'true', 'shape-rendering': 'crispEdges' });
   f.forEach((l, y) => {
     for (let x = 0; x < l.length;) {
       const c = l[x]; let n = 1; while (l[x + n] === c) n++;

@@ -13,7 +13,7 @@ const Juego = {
   nuevo() {
     return { v: 1, huellas: 30, ganadas: 0, t: this.ahora(), nec: {}, nombres: {}, compania: [], entorno: 'auto', sala: {}, ropa: {}, ropaAuto: true,
       tengo: [...ROPA_GRATIS], deco: Object.fromEntries(Object.entries(DECO).map(([k, d]) => [k, Object.keys(d.cosas)[0]])), adornos: {}, cuenco: { comida: 3, agua: 3 }, plantas: {}, hecho: {}, cobradas: [],
-      dia: { fecha: this.dia(), llenas: 0, casa: 0, todo: false, titulos: [] }, sonido: true, saludo: true, numero: false };
+      dia: { fecha: this.dia(), llenas: 0, casa: 0, todo: false, titulos: [] }, sonido: true, saludo: true, numero: false, recordar: false };
   },
 
   // ---- Guardar y leer: solo entra lo que tiene sentido ----
@@ -41,7 +41,7 @@ const Juego = {
     if (Array.isArray(s.cobradas)) n.cobradas = s.cobradas.filter(x => typeof x === 'string' && x.length < 60).slice(-2000);
     const d = obj(s.dia);
     if (d.fecha === this.dia()) n.dia = { fecha: d.fecha, llenas: num(d.llenas, 0, 999, 0), casa: num(d.casa, 0, 999, 0), todo: d.todo === true, titulos: Array.isArray(d.titulos) ? d.titulos.filter(x => typeof x === 'string').slice(-200) : [] };
-    for (const k of ['ropaAuto', 'sonido', 'saludo', 'numero']) if (typeof s[k] === 'boolean') n[k] = s[k];
+    for (const k of ['ropaAuto', 'sonido', 'saludo', 'numero', 'recordar']) if (typeof s[k] === 'boolean') n[k] = s[k];
     return n;
   },
   cargar(quien, tareas = []) {
@@ -183,14 +183,15 @@ const Juego = {
   desnudar(id) { this.aMano(); this.v.ropa[id] = {}; this.guardar(); },
 
   // ---- Copia de seguridad ----
-  exportar(tareas, ajustes) { return JSON.stringify({ que: 'copia-de-pets', version: 1, fecha: new Date(this.ahora()).toISOString(), tareas, ajustes, juego: this.v }, null, 1); },
+  exportar(tareas, ajustes) { return JSON.stringify({ que: 'copia-de-pets', version: 1, fecha: new Date(this.ahora()).toISOString(), tareas, ajustes, juego: this.v, propios: typeof Propios === 'undefined' ? [] : Propios.lista }, null, 1); },
   leerCopia(texto) {                        // devuelve { tareas, ajustes, juego } ya limpios, o null si no es una copia nuestra
     try {
-      if (typeof texto !== 'string' || texto.length > 5e6) return null;
+      if (typeof texto !== 'string' || texto.length > 12e6) return null;
       const c = JSON.parse(texto), f = /^\d{4}-\d\d-\d\d$/, instante = x => (typeof x === 'string' && x.length < 40 && !isNaN(Date.parse(x)) ? x : null);
       if (!c || c.que !== 'copia-de-pets' || c.version !== 1 || !Array.isArray(c.tareas)) return null;
       const tareas = c.tareas.filter(t => t && typeof t.id === 'string' && t.id && t.id.length < 60 && typeof t.title === 'string' && t.title.trim()).slice(0, 5000)
         .map(t => ({ id: t.id, title: t.title.slice(0, 200), priority: t.priority === 'high' ? 'high' : 'none', due_date: typeof t.due_date === 'string' && f.test(t.due_date) && !isNaN(Date.parse(t.due_date)) ? t.due_date : null, completed_at: instante(t.completed_at), created_at: instante(t.created_at) || new Date(this.ahora()).toISOString() }));
+      if (typeof Propios !== 'undefined') Propios.traer(c);   // antes que el juego: si no, no reconoceria a los Pets propios
       return { tareas, ajustes: c.ajustes && typeof c.ajustes === 'object' && !Array.isArray(c.ajustes) ? c.ajustes : {}, juego: this.sanear(c.juego) };
     } catch { return null; }
   },

@@ -18,6 +18,7 @@ function planta(w, h, arriba, abajo) {
 }
 
 function pintarCielo(k, x, y, w, h, hora) {                // cielo de ahora mismo dentro de un rectangulo
+  if (k.fina) return cieloFino(k.g, x, y, w, h, hora);
   const C = cielo(hora), n = C.noche, b = 10;
   for (let i = 0; i < b; i++) k.r(x, y + Math.floor(h * i / b), w, Math.ceil(h / b) + 1, mezcla(C.arriba, C.abajo, i / (b - 1)));
   if (n > .6) {
@@ -51,6 +52,7 @@ function interior(k, P, D, hora) {                         // pared, suelo y zoc
     else if (D.papel === 'lila') { k.r(x, y - 3, 1, 7, p2); k.r(x - 3, y, 7, 1, p2); k.r(x - 1, y - 1, 3, 3, p2); }
     else k.p([[x, y - 4], [x + 4, y], [x, y + 4], [x - 4, y]], p2);
   }
+  if (k.fina) { paredFina(k.g, P); sueloFino(k.g, P, D.suelo, s1, s2); return; }
   k.r(0, z - 9, P.w, 9, '#f1e6cc'); k.r(0, z - 9, P.w, 1, '#fffaf0'); k.r(0, z - 2, P.w, 2, '#cdbd98');
   k.r(0, z, P.w, P.h - z, s1);
   if (D.suelo === 'baldosa') { for (let y = z, f = 0; y < P.h; y += 12, f++) for (let x = f % 2 ? 0 : 16; x < P.w; x += 32) k.r(x, y, 16, 12, s2); }
@@ -73,6 +75,7 @@ function ventana(k, P, hora, v = P.ventana, campo = false) {
   }
   g.restore();
   k.r(v.x0 + w / 2 - 1, y, 3, ih, '#f1e6cc'); k.r(x, v.y0 + h * .45, iw, 2, '#f1e6cc'); k.r(v.x0 - 4, v.y1, w + 8, 5, '#fbf2dc'); k.r(v.x0 - 4, v.y1 + 4, w + 8, 2, '#cdbd98');
+  if (k.fina) marcoFino(g, v);
 }
 function cuadro(k, x, y, clase) {
   k.r(x, y, 34, 26, '#8a5232'); k.r(x + 1, y + 1, 32, 1, '#b57a50'); k.r(x + 3, y + 3, 28, 20, '#f1e6cc');
@@ -154,15 +157,17 @@ function valla(k, P) { const z = P.zocalo; for (const y of [z - 9, z - 3]) { k.r
 
 /** Pinta el fondo de una estancia. Devuelve cuanto de noche es y los muebles a los que saltar. */
 function pintarEstancia(cv, P, hora, sala, D) {
-  cv.width = P.w; cv.height = P.h;
-  const g = cv.getContext('2d'), k = pluma(g), n = cielo(hora).noche, dentro = ['salon', 'cocina', 'dormitorio', 'bano', 'establo'].includes(sala.fondo);
+  cv.width = Math.round(P.w * Fino.n); cv.height = Math.round(P.h * Fino.n);
+  const g = cv.getContext('2d'); g.setTransform(cv.width / P.w, 0, 0, cv.height / P.h, 0, 0);
+  const k = plumaFina(g, true), pintado = Fondos.dar(Fondos.nombre(sala, D), P.w * Fino.n), n = cielo(hora).noche, dentro = ['salon', 'cocina', 'dormitorio', 'bano', 'establo'].includes(sala.fondo);
   P.luces = null;
-  const muebles = FONDO[sala.fondo](k, P, D, hora) || [], luces = P.luces;
-  if (sala.alfombra) { const [, , c1, c2] = DECO.alfombra.cosas[D.alfombra], x = P.x0 + P.an * sala.alfombra[0], y = P.y0 + (P.y1 - P.y0) * sala.alfombra[1], rx = Math.min(52, P.an * .3), ry = Math.min(17, (P.y1 - P.y0) * .22); k.e(x, y, rx, ry, osc(c1, .3)); k.e(x, y - 1, rx, ry, c1); k.e(x, y - 1, rx * .82, ry * .78, c2); k.e(x, y - 1, rx * .72, ry * .66, c1); k.e(x, y - 1, rx * .3, ry * .3, c2); }
+  if (pintado) ponerFondo(g, P, pintado, ['pecera', 'arrecife', 'rio'].includes(sala.fondo), hora, Fondos.nombre(sala, D));
+  const muebles = pintado ? [] : FONDO[sala.fondo](k, P, D, hora) || [], luces = P.luces;
+  if (sala.alfombra) { const [, , c1, c2] = DECO.alfombra.cosas[D.alfombra], x = P.x0 + P.an * sala.alfombra[0], y = P.y0 + (P.y1 - P.y0) * sala.alfombra[1], rx = Math.min(52, P.an * .3), ry = Math.min(17, (P.y1 - P.y0) * .22); sombraBlanda(g, x, y + 2, rx * 1.12, ry * 1.3, .4); k.e(x, y, rx, ry, osc(c1, .3)); k.e(x, y - 1, rx, ry, c1); k.e(x, y - 1, rx * .82, ry * .78, c2); k.e(x, y - 1, rx * .72, ry * .66, c1); k.e(x, y - 1, rx * .3, ry * .3, c2); }
   if (dentro && n < .5) { const v = P.ventana; g.globalAlpha = .13 * (1 - n * 2); k.p([[v.x0, P.zocalo], [v.x1, P.zocalo], [v.x1 - 34, P.y1], [v.x0 - 46, P.y1]], '#fff3c4'); g.globalAlpha = 1; }   // el sol entra y se tumba en el suelo
-  if (n > .02) { g.globalAlpha = n * (dentro ? .42 : .5); k.r(0, 0, P.w, P.h, '#1c2447'); g.globalAlpha = 1; }
+  if (n > .02 && !pintado) { g.globalAlpha = n * (dentro ? .42 : .5); k.r(0, 0, P.w, P.h, '#1c2447'); g.globalAlpha = 1; }
   if (n > .5 && sala.fondo === 'salon') { const v = P.ventana; if (v.y1 - v.y0 > 16) ventana(k, P, hora); }
-  if (luces) for (const [x, y, r] of luces) { g.globalAlpha = .2 * n; k.e(x, y, r, r, '#ffcf6b'); k.e(x, y, r * .55, r * .55, '#ffe6a8'); g.globalAlpha = 1; }
+  if (luces) for (const [x, y, r] of luces) brillo(g, x, y, r * 1.8, .75 * n);
   return { noche: n, muebles };
 }
 if (typeof module !== 'undefined') module.exports = { planta, cielo };

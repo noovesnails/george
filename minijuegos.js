@@ -7,9 +7,9 @@ const Mini = {
     this.faena = faena; this.fin = alAcabar; this.cv = cv; this.t = 0; this.dedo = null; this.hecho = false; this.vivo = true;
     document.getElementById('t-mini').textContent = f.nombre; document.getElementById('mini-ayuda').textContent = f.ayuda; document.getElementById('mini-fin').textContent = '';
     cv.setAttribute('aria-label', f.nombre + '. ' + f.ayuda);
-    const solo = document.getElementById('b-mini-solo'); solo.textContent = 'Que lo haga ' + Juego.nombre(); solo.hidden = false; solo.onclick = () => this.acabar(true);
+    const solo = document.getElementById('b-mini-solo'); solo.textContent = tr('mini.solo', { nombre: Juego.nombre() }); solo.hidden = false; solo.onclick = () => this.acabar(true);
     const lado = Math.max(2, Math.floor((window.devicePixelRatio || 1) * 2)); cv.width = this.AN * lado; cv.height = this.AL * lado;
-    this.g = cv.getContext('2d'); this.g.setTransform(lado, 0, 0, lado, 0, 0); this.g.imageSmoothingEnabled = false; this.k = pluma(this.g);
+    this.g = cv.getContext('2d'); this.g.setTransform(lado, 0, 0, lado, 0, 0); this.k = plumaFina(this.g, true);
     this.empezar[f.juego].call(this);
     const donde = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * this.AN, y: (e.clientY - r.top) / r.height * this.AL }; };
     cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch { /* ya se ha levantado */ } this.dedo = donde(e); this.baja?.(this.dedo); };
@@ -26,7 +26,7 @@ const Mini = {
     if (this.hecho) return;
     this.hecho = true; document.getElementById('b-mini-solo').hidden = true;
     const n = this.fin(this.faena, ayudado);
-    document.getElementById('mini-fin').textContent = n ? `¡Hecho! ${n} ${n === 1 ? 'huella' : 'huellas'} para ti.` : '¡Hecho! Dentro de un rato volverá a dar huellas.';
+    document.getElementById('mini-fin').textContent = n ? tr('mini.hecho', { n }) : tr('mini.hechoSin');
     const vez = this.vez; setTimeout(() => { if (this.hecho && this.vivo && vez === this.vez) document.getElementById('d-mini').close(); }, 1500);
   },
   fondo() {
@@ -81,7 +81,7 @@ const Mini = {
       this.tick = null;
       this.pinta = () => {
         const k = this.k; this.fondo();
-        if (lav) { const c = Sprites.dar('lavadora', this.cosas.some(q => q.ya)); this.g.drawImage(c, 45, 2, 62, 72); } else { const c = Sprites.dar('caja'); this.g.drawImage(c, 80, 72, 62, 44); }
+        if (lav) { const c = Sprites.dar('lavadora', this.cosas.some(q => q.ya)); ponerSprite(this.g, c, 45, 4, 62, 70); } else { const c = Sprites.dar('caja'); ponerSprite(this.g, c, 80, 74, 62, 42); }
         for (const q of this.cosas) if (!q.ya) {
           const { x, y, c } = q;
           k.e(x, y + 9, 9, 3, 'rgba(43,31,44,.25)');
@@ -94,7 +94,7 @@ const Mini = {
     },
     mantener() {
       this.nivel = 0; this.va = false; this.baja = () => { this.va = true; }; this.mueve = null;
-      this.sube = () => { if (!this.va) return; this.va = false; if (this.nivel > .66 && this.nivel < .92) this.acabar(); else if (this.nivel >= .92) { this.nivel = .2; document.getElementById('mini-fin').textContent = 'Casi. Otra vez.'; } };
+      this.sube = () => { if (!this.va) return; this.va = false; if (this.nivel > .66 && this.nivel < .92) this.acabar(); else if (this.nivel >= .92) { this.nivel = .2; document.getElementById('mini-fin').textContent = tr('mini.casi'); } };
       let son = 0;
       this.tick = dt => { if (this.va && !this.hecho) { this.nivel = Math.min(1.02, this.nivel + dt * .42); if ((son -= dt) < 0) { son = .28; Sonidos.efecto('agua'); } } };
       this.pinta = () => {
@@ -107,7 +107,7 @@ const Mini = {
     },
     punteria() {
       this.bien = 0; this.pos = 0; this.eco = 0; this.mueve = this.sube = null;
-      const pasos = ['Cortar', 'Remover', 'Servir'];
+      const pasos = ['cortar', 'remover', 'servir'].map(k => tr('mini.' + k));
       this.baja = () => { if (this.hecho) return; const ok = Math.abs(this.pos - .5) < .17; this.eco = ok ? 1 : -1; if (ok) { this.bien++; Sonidos.efecto('comer'); if (this.bien === 3) this.acabar(); } };
       this.tick = dt => { this.pos = .5 + .5 * Math.sin(this.t * (Juego.calma ? 1.3 : 2.1)); this.eco *= 1 - dt * 4; };
       this.pinta = () => {
@@ -118,7 +118,7 @@ const Mini = {
         k.l(75 + b * 14, 30, 84 + b * 20, 4, MADO, 4); k.l(75 + b * 14, 30, 84 + b * 20, 4, MAD, 2);
         for (let i = 0; i < 3; i++) { const y = 20 - (this.t * 14 + i * 9) % 22; this.g.globalAlpha = Math.max(0, y / 30); k.e(56 + i * 18 + Math.sin(this.t * 2 + i) * 3, y, 4, 3, '#ffffff'); this.g.globalAlpha = 1; }
         k.r(13, 86, 124, 15, '#2b1f28'); k.r(15, 88, 120, 11, '#efe5d2'); k.r(15 + 120 * .33, 88, 120 * .34, 11, this.eco > .1 ? '#8fd08f' : '#5fae5e'); k.r(13 + 120 * this.pos, 83, 5, 21, '#2b1f28'); k.r(14 + 120 * this.pos, 84, 3, 19, this.eco < -.1 ? '#f0b32b' : '#e8596a');
-        document.getElementById('mini-ayuda').textContent = this.bien < 3 ? `${pasos[this.bien]}: ${FAENAS.cocinar.ayuda.toLowerCase()}` : '';
+        document.getElementById('mini-ayuda').textContent = this.bien < 3 ? `${pasos[this.bien]}: ${FAENAS.cocinar.ayuda.charAt(0).toLowerCase()}${FAENAS.cocinar.ayuda.slice(1)}` : '';
       };
     },
     regar() {
